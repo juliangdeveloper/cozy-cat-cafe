@@ -2003,7 +2003,6 @@ function openRun(state, rng) {
   s.meta.lastSeenAt = s.meta.lastSeenAt;
   return s;
 }
-const newRun = openRun;
 
 function topGroup(stack) {
   if (!stack || stack.length === 0) return { color: 0, count: 0 };
@@ -2998,18 +2997,6 @@ function topRuns(history, limit = CONFIG.TOP_RUNS) {
   return ranked.slice(0, n).map((d) => d.row);
 }
 
-function bestWorstRuns(history) {
-  const list = historyRows(history);
-  if (!list.length) return { best: null, worst: null };
-  let bestI = 0;
-  let worstI = 0;
-  for (let i = 1; i < list.length; i++) {
-    if (runIsBetter(list[i], list[bestI], i, bestI)) bestI = i;
-    if (runIsBetter(list[worstI], list[i], worstI, i)) worstI = i;
-  }
-  return { best: list[bestI], worst: list[worstI] };
-}
-
 function historyAfterRun(state) {
   const prev = state && Array.isArray(state.runHistory) ? state.runHistory : [];
   return pushRunHistory(prev, finishedRunRecord(state));
@@ -3058,7 +3045,6 @@ function clearTables(state) {
   return s;
 }
 
-function idleRate(state, system) { return state.idle[system].ratePerSec; }
 function idleCap(state, system) { return state.idle[system].cap; }
 
 function serializeState(state) {
@@ -3153,10 +3139,6 @@ function importSave(json) {
   } catch (e) {
     return { error: 'invalid' };
   }
-}
-
-function makeExportId(ms = 0) {
-  return `ccc-1-${ms}`;
 }
 
 function brandExportId(state, ms) {
@@ -4212,22 +4194,6 @@ function bindMute(){
     b.title = aria;
   });
 }
-function renderIdle(){
-  const wrap=document.getElementById('idleWrap'); if(wrap) wrap.open = window.innerWidth>560;
-  const box=$('#idleDecor'); if(!box) return;
-  const w=Math.min(state.idle.workers.level,3), f=Math.min(state.idle.fame.level,2), m=Math.min(state.idle.machines.level,2);
-  if(!w&&!f&&!m){
-    box.innerHTML='<div class="idleempty">Empty café</div>';
-    return;
-  }
-  let h='';
-  const DECOR=44;
-  for(let i=1;i<=w;i++) h+=`<div class="dit">${spr('cat_worker',DECOR)}<span class="dl">worker ${i}</span></div>`;
-  h+=`<div class="dit">${spr('idle_tips_plate',DECOR)}<span class="dl">tips</span></div>`;
-  for(let i=1;i<=f;i++) h+=`<div class="dit">${spr('idle_fame_star',DECOR)}<span class="dl">fame</span></div>`;
-  for(let i=1;i<=m;i++) h+=`<div class="dit">${spr('machine_coffee',DECOR)}<span class="dl">espresso</span></div>`;
-  box.innerHTML=h;
-}
 function renderOrders(){
   const box=$('#orders'); if(!box) return;
   const r=state.run;
@@ -5245,22 +5211,6 @@ function renderPreview(){
   box.style.display='flex';
   box.innerHTML='<span class="pv-lbl">NEXT:</span>'+trayMarkup(tandas);
 }
-const PEEK_LABELS=['Next','Then','After'];
-function openPeekModal(){
-  closeSkillHelp();
-  const pop=$('#peekPop'); const box=$('#peekTrays'); const note=$('#peekNote'); const title=$('#peekTitle');
-  if(!pop||!box) return;
-  const lvl=(state.skills&&state.skills.previewPool&&state.skills.previewPool.level)||0;
-  const tandas=previewPool(state,mulberry32(ui.previewSeed||1))||[];
-  if(!tandas.length){ closePeekModal(); return; }
-  if(title) title.textContent = lvl===1 ? 'Next tray' : 'Next '+lvl+' trays';
-  if(note) note.textContent = 'These piles arrive in this order.';
-  box.innerHTML = tandas.map((t,i)=>
-    '<div class="peek-tray"><span class="pv-lbl">'+(PEEK_LABELS[i]||('Tray '+(i+1)))+'</span>'+
-    trayMarkup([t])+'</div>').join('');
-  pop.classList.add('show');
-  pop.setAttribute('aria-hidden','false');
-}
 function closePeekModal(){
   const pop=$('#peekPop'); if(!pop) return;
   pop.classList.remove('show');
@@ -5373,10 +5323,10 @@ function peekStack(id){
 }
 async function cascadeAfterReveal(base){
   const fin=resolveCascade(base);
-  if(fin.steps===0){ state=fin.state; renderAll(); checkFull(); checkServedAll(); return; }
+  if(fin.steps===0){ state=fin.state; renderAll(); checkServedAll(); return; }
   await playCascade(base,fin.state);
   await settlePasses();
-  renderAll(); checkFull(); checkServedAll();
+  renderAll(); checkServedAll();
 }
 async function activateFlow(id){
   const cell=state.run.board[id];
@@ -5411,10 +5361,10 @@ async function swapFlow(id){ if(ui.swapFirst===null){ ui.swapFirst=id; toast('No
   const elA=$(`[data-id="${a}"]`), elB=$(`[data-id="${id}"]`);
   if(elA) floatOn(elA,'🔄'); if(elB) floatOn(elB,'🔄');
   const fin=resolveCascade(state);
-  if(fin.steps===0){ state=fin.state; renderAll(); checkFull(); checkServedAll(); return; }
+  if(fin.steps===0){ state=fin.state; renderAll(); checkServedAll(); return; }
   await playCascade(res,fin.state);
   await settlePasses();
-  renderAll(); checkFull(); checkServedAll(); }
+  renderAll(); checkServedAll(); }
 async function placeFlow(cell,slot){
   if(cafeLocked()) return;
   const res=placeStack(state,cell,slot);
@@ -5425,11 +5375,11 @@ async function placeFlow(cell,slot){
   state=res; ui.slot=false;
   const fin=resolveCascade(state);
   if(fin.steps===0){
-    state=fin.state; renderAll(); checkFull(); checkServedAll(); return;
+    state=fin.state; renderAll(); checkServedAll(); return;
   }
   await playCascade(res,fin.state);
   await settlePasses();
-  renderAll(); checkFull(); checkServedAll();
+  renderAll(); checkServedAll();
 }
 function freeSlots(boardCells){
   const coords=assignHoneycomb((boardCells||[]).length);
@@ -5464,20 +5414,8 @@ function serveOrderFlow(o,cellId){ const res=serveOrder(state,o,cellId);
     checkServedAll();
   }, Math.min(o.qty,6)*140+500);
 }
-function checkFull(){ return; }
 function checkServedAll(){ const r=state.run; if(!r || r.phase==='victory') return;
   if(runVictory(state)) playVictory(); }
-function openTheCafe(){
-  state=openRun(state, Math.random);
-  ui.slot=false; ui.mode=null; ui.servingOrder=null; ui.placeTile=false;
-  ui.previewSeed=Math.floor(Math.random()*2147483647);
-  normalizeOrders(state);
-  noteCafeOpen();
-  unlockCafeAudio();
-  settlePasses();
-  persist(); renderAll();
-  maybeStartTutorial();
-}
 function rotateBoard(){
   const r = useRotateBoard(state);
   if(r && r.error){ err(r); return; }
@@ -6006,7 +5944,7 @@ async function boot(){
   document.addEventListener('visibilitychange', onCafeVisibility);
   maybeStartTutorial();
 }
-const GAME_VERSION = 'v2.24.59';
+const GAME_VERSION = 'v2.24.60';
 window.__dbg = { get state(){ return state; }, set state(v){ state=v; }, get ui(){ return ui; }, resolveCascade, placeStack, cascadeLinks, serializeState, maybeBoardShuffle, applyBoardShuffle, renderAll: () => renderAll(), renderBoard, boardMetrics, fitBoardHx, fitFrame, stackVisual, stackLiftPadPx, get boardHx(){ return boardHx(); } };
 fitFrame();
 if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>fitFrame()).observe(document.getElementById('stage'));

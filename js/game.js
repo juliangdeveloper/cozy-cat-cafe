@@ -771,7 +771,6 @@ export function openRun(state, rng) {
   s.meta.lastSeenAt = s.meta.lastSeenAt;
   return s;
 }
-export const newRun = openRun;
 
 export function topGroup(stack) {
   if (!stack || stack.length === 0) return { color: 0, count: 0 };
@@ -1766,18 +1765,6 @@ export function topRuns(history, limit = CONFIG.TOP_RUNS) {
   return ranked.slice(0, n).map((d) => d.row);
 }
 
-export function bestWorstRuns(history) {
-  const list = historyRows(history);
-  if (!list.length) return { best: null, worst: null };
-  let bestI = 0;
-  let worstI = 0;
-  for (let i = 1; i < list.length; i++) {
-    if (runIsBetter(list[i], list[bestI], i, bestI)) bestI = i;
-    if (runIsBetter(list[worstI], list[i], worstI, i)) worstI = i;
-  }
-  return { best: list[bestI], worst: list[worstI] };
-}
-
 function historyAfterRun(state) {
   const prev = state && Array.isArray(state.runHistory) ? state.runHistory : [];
   return pushRunHistory(prev, finishedRunRecord(state));
@@ -1826,7 +1813,6 @@ export function clearTables(state) {
   return s;
 }
 
-export function idleRate(state, system) { return state.idle[system].ratePerSec; }
 export function idleCap(state, system) { return state.idle[system].cap; }
 
 export function serializeState(state) {
@@ -1921,10 +1907,6 @@ export function importSave(json) {
   } catch (e) {
     return { error: 'invalid' };
   }
-}
-
-export function makeExportId(ms = 0) {
-  return `ccc-1-${ms}`;
 }
 
 export function brandExportId(state, ms) {
