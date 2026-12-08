@@ -206,12 +206,6 @@ function deepMerge(base, patch) {
   return out;
 }
 
-function refreshProgressClose(s) {
-  s.progress.cafeLevel = s.progress.totalGames + 1;
-  s.progress.colorsUnlocked = colorsUnlocked(s.progress.productsBought);
-  return s;
-}
-
 export const HEX_ADJ = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
 
 export function initialHexCells() {
@@ -1520,13 +1514,6 @@ export function previewPool(state, rng) {
     simBag = res.nextBag;
   }
   return tandas;
-}
-
-function ensureOwnedUses(state, power) {
-  const sk = state.skills[power];
-  if (!sk || !sk.owned) return { error: 'locked' };
-  if (sk.uses <= 0) return { error: 'noUses' };
-  return null;
 }
 
 export function useDestroyPile(state, cellId) {

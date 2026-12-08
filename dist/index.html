@@ -1438,12 +1438,6 @@ function deepMerge(base, patch) {
   return out;
 }
 
-function refreshProgressClose(s) {
-  s.progress.cafeLevel = s.progress.totalGames + 1;
-  s.progress.colorsUnlocked = colorsUnlocked(s.progress.productsBought);
-  return s;
-}
-
 const HEX_ADJ = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
 
 function initialHexCells() {
@@ -2752,13 +2746,6 @@ function previewPool(state, rng) {
     simBag = res.nextBag;
   }
   return tandas;
-}
-
-function ensureOwnedUses(state, power) {
-  const sk = state.skills[power];
-  if (!sk || !sk.owned) return { error: 'locked' };
-  if (sk.uses <= 0) return { error: 'noUses' };
-  return null;
 }
 
 function useDestroyPile(state, cellId) {
@@ -5944,7 +5931,7 @@ async function boot(){
   document.addEventListener('visibilitychange', onCafeVisibility);
   maybeStartTutorial();
 }
-const GAME_VERSION = 'v2.24.60';
+const GAME_VERSION = 'v2.24.61';
 window.__dbg = { get state(){ return state; }, set state(v){ state=v; }, get ui(){ return ui; }, resolveCascade, placeStack, cascadeLinks, serializeState, maybeBoardShuffle, applyBoardShuffle, renderAll: () => renderAll(), renderBoard, boardMetrics, fitBoardHx, fitFrame, stackVisual, stackLiftPadPx, get boardHx(){ return boardHx(); } };
 fitFrame();
 if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>fitFrame()).observe(document.getElementById('stage'));
