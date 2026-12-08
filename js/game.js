@@ -1388,19 +1388,6 @@ export function stackVisual(stack) {
   };
 }
 
-export function isServeReady(state, cellId) {
-  if (!state || !state.run || !Array.isArray(state.run.board)) return false;
-  const cell = typeof cellId === 'number'
-    ? state.run.board[cellId]
-    : state.run.board.find((c) => c && c.id === cellId);
-  if (!cell) return false;
-  const tg = topGroup(cell.stack);
-  if (!tg.color) return false;
-  const pool = Array.isArray(state.run.activeClients) ? state.run.activeClients : state.run.orders;
-  return (pool || []).some((o) =>
-    o && !o.served && o.color === tg.color && tg.count >= o.qty);
-}
-
 export function expandTile(state, q, r) {
   const s = clone(state);
   const guard = expandTileCheck(s, q, r);
@@ -1478,13 +1465,6 @@ export function useQueueSkip(state) {
   return s;
 }
 
-export function usesUpPrice(state, power) {
-  return CONFIG.USES_UP_BASE * Math.pow(CONFIG.USES_UP_RATIO, buysOf(state, power));
-}
-function buysOf(state, power) {
-  const sk = state && state.skills && state.skills[power];
-  return (sk && sk.usesBought) || 0;
-}
 export function buyUsesUp(state, power) {
   const sk = state && state.skills && state.skills[power];
   if (!sk) return { error: 'noSkill' };
@@ -1800,8 +1780,6 @@ export function clearTables(state) {
   return s;
 }
 
-export function idleCap(state, system) { return state.idle[system].cap; }
-
 export function serializeState(state) {
   if (state && state.run && state.run.boardShuffleFrom) {
     const copy = clone(state);
@@ -1894,10 +1872,4 @@ export function importSave(json) {
   } catch (e) {
     return { error: 'invalid' };
   }
-}
-
-export function brandExportId(state, ms) {
-  const s = clone(state);
-  if (!s.meta.exportId) s.meta.exportId = `ccc-1-${ms}`;
-  return s;
 }

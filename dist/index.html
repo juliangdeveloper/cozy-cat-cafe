@@ -2620,19 +2620,6 @@ function stackVisual(stack) {
   };
 }
 
-function isServeReady(state, cellId) {
-  if (!state || !state.run || !Array.isArray(state.run.board)) return false;
-  const cell = typeof cellId === 'number'
-    ? state.run.board[cellId]
-    : state.run.board.find((c) => c && c.id === cellId);
-  if (!cell) return false;
-  const tg = topGroup(cell.stack);
-  if (!tg.color) return false;
-  const pool = Array.isArray(state.run.activeClients) ? state.run.activeClients : state.run.orders;
-  return (pool || []).some((o) =>
-    o && !o.served && o.color === tg.color && tg.count >= o.qty);
-}
-
 function expandTile(state, q, r) {
   const s = clone(state);
   const guard = expandTileCheck(s, q, r);
@@ -2710,13 +2697,6 @@ function useQueueSkip(state) {
   return s;
 }
 
-function usesUpPrice(state, power) {
-  return CONFIG.USES_UP_BASE * Math.pow(CONFIG.USES_UP_RATIO, buysOf(state, power));
-}
-function buysOf(state, power) {
-  const sk = state && state.skills && state.skills[power];
-  return (sk && sk.usesBought) || 0;
-}
 function buyUsesUp(state, power) {
   const sk = state && state.skills && state.skills[power];
   if (!sk) return { error: 'noSkill' };
@@ -3032,8 +3012,6 @@ function clearTables(state) {
   return s;
 }
 
-function idleCap(state, system) { return state.idle[system].cap; }
-
 function serializeState(state) {
   if (state && state.run && state.run.boardShuffleFrom) {
     const copy = clone(state);
@@ -3126,12 +3104,6 @@ function importSave(json) {
   } catch (e) {
     return { error: 'invalid' };
   }
-}
-
-function brandExportId(state, ms) {
-  const s = clone(state);
-  if (!s.meta.exportId) s.meta.exportId = `ccc-1-${ms}`;
-  return s;
 }
 
 // ---- META (meta.v1 progress) ----
@@ -5931,7 +5903,7 @@ async function boot(){
   document.addEventListener('visibilitychange', onCafeVisibility);
   maybeStartTutorial();
 }
-const GAME_VERSION = 'v2.24.61';
+const GAME_VERSION = 'v2.24.62';
 window.__dbg = { get state(){ return state; }, set state(v){ state=v; }, get ui(){ return ui; }, resolveCascade, placeStack, cascadeLinks, serializeState, maybeBoardShuffle, applyBoardShuffle, renderAll: () => renderAll(), renderBoard, boardMetrics, fitBoardHx, fitFrame, stackVisual, stackLiftPadPx, get boardHx(){ return boardHx(); } };
 fitFrame();
 if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>fitFrame()).observe(document.getElementById('stage'));
