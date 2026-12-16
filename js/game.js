@@ -700,13 +700,6 @@ function drawClientInto(s, r) {
   return true;
 }
 
-export function drawClient(state, rng) {
-  const s = clone(state);
-  if (!s.run) return s;
-  drawClientInto(s, rng || Math.random);
-  return s;
-}
-
 function refillClients(s, rng) {
   if (!s.run || !Array.isArray(s.run.activeClients)) return;
   const r = rng || Math.random;
@@ -1051,10 +1044,6 @@ export function skillUsePrice(state, power) {
   return skillPriceBase(power) * CONFIG.SKILL_USE_RATIO ** n;
 }
 
-export function skillStartPrice(power) {
-  return skillPriceBase(power);
-}
-
 const SKILL_BAR_BASE = [
   'destroyPile', 'swapPiles', 'refreshPool', 'tables', 'unlockLocks',
   'color', 'tips', 'clearBoard', 'undoMove',
@@ -1107,10 +1096,6 @@ export function tipPrice(state) {
   return skillUsePrice(state, 'tips');
 }
 
-export function tipSkillLine() {
-  return 'Served orders pay more.';
-}
-
 export function previewPrice(state) {
   return skillUsePrice(state, 'previewPool');
 }
@@ -1138,34 +1123,6 @@ export function activateTile(state, cellId, rng) {
   s.run.runTilesActivated = (s.run.runTilesActivated || 0) + 1;
   s.progress.coins -= price;
   s = applyCalamities(s, rng);
-  return s;
-}
-
-export function activateAroundUnlocked(state, rng) {
-  let s = clone(state);
-  if (!s.run || !Array.isArray(s.run.board)) return { error: 'noRun', state: s };
-  const unlocked = s.run.board.filter((c) => c && !c.dormant);
-  const candidates = [];
-  s.run.board.forEach((c, i) => {
-    if (!c || !c.dormant || c.blocked) return;
-    if (!unlocked.some((u) => isHexAdjacent(c, u))) return;
-    if (!isActivateEligible(s, c)) return;
-    candidates.push(i);
-  });
-  candidates.sort((a, b) => a - b);
-  if (!candidates.length) return { error: 'noneEligible', state: s };
-  const activated = [];
-  let stoppedFunds = false;
-  for (const idx of candidates) {
-    const res = activateTile(s, idx, rng);
-    if (res && res.error === 'noFunds') { stoppedFunds = true; break; }
-    if (res && res.error) continue;
-    s = res;
-    activated.push(idx);
-  }
-  if (!activated.length) {
-    return { error: stoppedFunds ? 'noFunds' : 'noneEligible', state: s };
-  }
   return s;
 }
 
@@ -1384,21 +1341,6 @@ export function stackVisual(stack) {
   };
 }
 
-export function expandTile(state, q, r) {
-  const s = clone(state);
-  const guard = expandTileCheck(s, q, r);
-  if (guard) return guard;
-  const price = tilePrice(s);
-  if (s.progress.coins < price) return { error: 'noFunds' };
-  s.run.board.push({
-    id: `c${s.progress.boardCells}`, q, r,
-    stack: [], blocked: false, calamity: false, calamityStack: false,
-  });
-  s.progress.boardCells += 1;
-  s.progress.coins -= price;
-  return s;
-}
-
 export function closeRun(state, reason = 'manual') {
   const valid = new Set(['full', 'allServed', 'manual']);
   if (!valid.has(reason)) reason = 'manual';
@@ -1458,21 +1400,6 @@ export function useQueueSkip(state) {
   s.run.queueBack.push(...old);
   for (let i = 0; i < 3; i++) drawClientInto(s, Math.random);
   refillClients(s, Math.random);
-  return s;
-}
-
-export function buyUsesUp(state, power) {
-  const sk = state && state.skills && state.skills[power];
-  if (!sk) return { error: 'noSkill' };
-  if (power === 'tables' || !CONFIG.USES_SKILLS.includes(power)) return { error: 'noUsesModel' };
-  const s = clone(state);
-  const cur = s.skills[power];
-  if (!cur.owned) return { error: 'locked' };
-  const price = CONFIG.USES_UP_BASE * Math.pow(CONFIG.USES_UP_RATIO, cur.usesBought || 0);
-  if (s.progress.coins < price) return { error: 'noFunds' };
-  cur.usesBought = (cur.usesBought || 0) + 1;
-  cur.uses = (cur.uses || 0) + 1;
-  s.progress.coins -= price;
   return s;
 }
 
