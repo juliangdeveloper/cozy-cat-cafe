@@ -645,10 +645,6 @@ export function drawPoolPiles(rng, bag, cu) {
   return { piles, nextBag };
 }
 
-function v2Pile(rng, cu) {
-  return Array.from({ length: pickPileSize(rng) }, () => rngInt(rng, 1, cu));
-}
-
 export function rollOrderQty(state, color, rng) {
   const r = rng || Math.random;
   const legends = (state && state.run && state.run.legendaries) || {};
