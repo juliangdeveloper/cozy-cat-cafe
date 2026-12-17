@@ -252,19 +252,6 @@ export function freeSlots(state) {
   return out;
 }
 
-function tilePrice(s) {
-  return Math.round(CONFIG.EXPAND.board.price(s));
-}
-
-function expandTileCheck(s, q, r) {
-  const board = s.run?.board;
-  if (!board || !board.length) return { error: 'noRun' };
-  if (board.some((c) => c.q === q && c.r === r)) return { error: 'occupied' };
-  const adjacent = board.some((c) => HEX_ADJ.some(([dq, dr]) => c.q + dq === q && c.r + dr === r));
-  if (!adjacent) return { error: 'notAdjacent' };
-  return null;
-}
-
 export function canonicalBoardSlots() {
   const slots = [];
   const ROWS = [
