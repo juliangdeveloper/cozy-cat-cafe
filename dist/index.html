@@ -1470,20 +1470,6 @@ function isActivateEligible(state, cell) {
   return unlockedNeighborCount(state, cell) >= (CONFIG.TABLES_ACTIVATE_MIN_NEIGHBORS || 2);
 }
 
-function __ccc_freeSlots(state) {
-  const board = state.run?.board || [];
-  const occupied = new Set(board.map((c) => `${c.q},${c.r}`));
-  const seen = new Set();
-  const out = [];
-  for (const c of board) {
-    for (const [dq, dr] of HEX_ADJ) {
-      const key = `${c.q + dq},${c.r + dr}`;
-      if (!occupied.has(key) && !seen.has(key)) { seen.add(key); out.push({ q: c.q + dq, r: c.r + dr }); }
-    }
-  }
-  return out;
-}
-
 function canonicalBoardSlots() {
   const slots = [];
   const ROWS = [
@@ -5250,15 +5236,6 @@ async function placeFlow(cell,slot){
   await settlePasses();
   renderAll(); checkServedAll();
 }
-function freeSlots(boardCells){
-  const coords=assignHoneycomb((boardCells||[]).length);
-  const occ=new Set();
-  const cellCoords=[];
-  (boardCells||[]).forEach((c,i)=>{ const p=(c.q!==undefined&&c.r!==undefined)?{q:c.q,r:c.r}:coords[i]; cellCoords.push(p); occ.add(key(p.q,p.r)); });
-  const out=[];
-  for(const p of cellCoords) for(const [dq,dr] of HEX_DIRS){ const nk=key(p.q+dq,p.r+dr); if(!occ.has(nk)){ occ.add(nk); out.push({q:p.q+dq,r:p.r+dr}); } }
-  return out;
-}
 function placeTileFlow(pos){
   const [q,r]=pos.split(',').map(Number);
   const before=state.run.board.length;
@@ -5813,7 +5790,7 @@ async function boot(){
   document.addEventListener('visibilitychange', onCafeVisibility);
   maybeStartTutorial();
 }
-const GAME_VERSION = 'v2.24.65';
+const GAME_VERSION = 'v2.24.66';
 window.__dbg = { get state(){ return state; }, set state(v){ state=v; }, get ui(){ return ui; }, resolveCascade, placeStack, cascadeLinks, serializeState, maybeBoardShuffle, applyBoardShuffle, renderAll: () => renderAll(), renderBoard, boardMetrics, fitBoardHx, fitFrame, stackVisual, stackLiftPadPx, get boardHx(){ return boardHx(); } };
 fitFrame();
 if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>fitFrame()).observe(document.getElementById('stage'));

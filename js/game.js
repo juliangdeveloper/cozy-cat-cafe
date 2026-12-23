@@ -238,20 +238,6 @@ export function isActivateEligible(state, cell) {
   return unlockedNeighborCount(state, cell) >= (CONFIG.TABLES_ACTIVATE_MIN_NEIGHBORS || 2);
 }
 
-export function freeSlots(state) {
-  const board = state.run?.board || [];
-  const occupied = new Set(board.map((c) => `${c.q},${c.r}`));
-  const seen = new Set();
-  const out = [];
-  for (const c of board) {
-    for (const [dq, dr] of HEX_ADJ) {
-      const key = `${c.q + dq},${c.r + dr}`;
-      if (!occupied.has(key) && !seen.has(key)) { seen.add(key); out.push({ q: c.q + dq, r: c.r + dr }); }
-    }
-  }
-  return out;
-}
-
 export function canonicalBoardSlots() {
   const slots = [];
   const ROWS = [
